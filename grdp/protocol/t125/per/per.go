@@ -4,9 +4,8 @@ import (
 	"bytes"
 	"io"
 
-	"ShotRDP/grdp/glog"
-
 	"ShotRDP/grdp/core"
+	"ShotRDP/grdp/glog"
 )
 
 func ReadEnumerates(r io.Reader) (uint8, error) {

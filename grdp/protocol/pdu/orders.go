@@ -6,9 +6,8 @@ import (
 	"fmt"
 	"io"
 
-	"ShotRDP/grdp/glog"
-
 	"ShotRDP/grdp/core"
+	"ShotRDP/grdp/glog"
 )
 
 type ControlFlag uint8

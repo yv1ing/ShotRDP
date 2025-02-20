@@ -14,12 +14,11 @@ import (
 
 	"github.com/lunixbochs/struc"
 
-	"ShotRDP/grdp/protocol/nla"
-
 	"ShotRDP/grdp/core"
 	"ShotRDP/grdp/emission"
 	"ShotRDP/grdp/glog"
 	"ShotRDP/grdp/protocol/lic"
+	"ShotRDP/grdp/protocol/nla"
 	"ShotRDP/grdp/protocol/t125"
 	"ShotRDP/grdp/protocol/t125/gcc"
 )

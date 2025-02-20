@@ -6,10 +6,9 @@ import (
 	"fmt"
 	"unsafe"
 
-	"ShotRDP/grdp/glog"
-
 	"ShotRDP/grdp/core"
 	"ShotRDP/grdp/emission"
+	"ShotRDP/grdp/glog"
 )
 
 const (
