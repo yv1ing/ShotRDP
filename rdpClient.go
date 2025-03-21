@@ -1,14 +1,6 @@
 package main
 
 import (
-	"context"
-	"log"
-	"net"
-	"os"
-	"strings"
-	"sync"
-	"time"
-
 	"ShotRDP/common"
 	"ShotRDP/grdp/core"
 	"ShotRDP/grdp/glog"
@@ -19,9 +11,16 @@ import (
 	"ShotRDP/grdp/protocol/t125"
 	"ShotRDP/grdp/protocol/tpkt"
 	"ShotRDP/grdp/protocol/x224"
+	"context"
+	"log"
+	"net"
+	"os"
+	"strings"
+	"sync"
+	"time"
 )
 
-type Client struct {
+type RdpClient struct {
 	Host string          // 服务地址(ip:port)
 	tpkt *tpkt.TPKT      // TPKT协议层
 	x224 *x224.X224      // X224协议层
@@ -44,20 +43,19 @@ var (
 	positionMap = make(map[Position]*common.Bitmap)
 )
 
-func NewClient(host string, logLevel glog.LEVEL) *Client {
+func Newclient(host string, logLevel glog.LEVEL) *RdpClient {
 	_logger := log.New(os.Stdout, "", 0)
 
 	glog.SetLogger(_logger)
 	glog.SetLevel(logLevel)
 
-	return &Client{Host: host}
+	return &RdpClient{Host: host}
 }
 
-func (client *Client) Login(domain, username, password string) error {
-	conn, err := net.Dial("tcp", client.Host)
+func (client *RdpClient) Login(domain, username, password string) ([]byte, error) {
+	conn, err := net.DialTimeout("tcp", client.Host, 3*time.Second)
 	if err != nil {
-		glog.Errorf("TCP连接失败：%v", err)
-		return err
+		return nil, err
 	}
 
 	// 初始化协议栈
@@ -66,22 +64,45 @@ func (client *Client) Login(domain, username, password string) error {
 	// 建立X224连接
 	err = client.x224.Connect()
 	if err != nil {
-		glog.Errorf("建立X224连接失败：%v", err)
-		return err
+		return nil, err
 	}
 
+	// 设置事件处理
+	client.setEventHandler()
+
+	// 合并登录界面位图
 	wg := &sync.WaitGroup{}
 	wg.Add(1)
 
-	// 设置事件处理
-	client.setEventHandler(wg)
+	var buff []byte
+	surfaceflingerCtx, _ := context.WithCancel(context.Background())
+	go func(ctx context.Context, c *RdpClient) {
+		outputName := strings.ReplaceAll(client.Host, ":", "_")
+
+		//for common.Opened(ctx) {}
+
+		// TODO: 寻找合适的截图时机
+		time.Sleep(5 * time.Second)
+		modifyMux.Lock()
+
+		var bitmapList = make([]*common.Bitmap, 0)
+		for _, bitmap := range positionMap {
+			//common.DrawOneBitmap(bitmap, fmt.Sprintf("%d-%d-%d-%d.png", pos.Left, pos.Top, pos.Right, pos.Bottom))
+			bitmapList = append(bitmapList, bitmap)
+		}
+
+		buff = common.DrawFullImage(outputName, bitmapList)
+		modifyMux.Unlock()
+
+		wg.Done()
+	}(surfaceflingerCtx, client)
 
 	wg.Wait()
-	return nil
+	return buff, nil
 }
 
 // initProtocolStack 初始化RDP协议栈
-func (client *Client) initProtocolStack(conn net.Conn, domain, username, password string) {
+func (client *RdpClient) initProtocolStack(conn net.Conn, domain, username, password string) {
 	// 创建协议层实例
 	client.tpkt = tpkt.New(core.NewSocketLayer(conn), nla.NewNTLMv2(domain, username, password))
 	client.x224 = x224.New(client.tpkt)
@@ -106,29 +127,24 @@ func (client *Client) initProtocolStack(conn net.Conn, domain, username, passwor
 }
 
 // setEventHandler 设置PDU事件处理器
-func (client *Client) setEventHandler(wg *sync.WaitGroup) {
+func (client *RdpClient) setEventHandler() {
 	client.pdu.On("ready", func() {
-		glog.Info("PDU连接就绪")
 
-		// Test
-		//glog.Infof("服务端核心信息: %+v", *client.sec.ServerCoreData())
-		//glog.Infof("服务端安全信息: %+v", *client.sec.ServerSecurityData())
 	})
 
 	client.pdu.On("success", func() {
-		glog.Info("PDU连接成功")
+
 	})
 
 	client.pdu.On("close", func() {
-		glog.Info("PDU连接关闭")
+
 	})
 
 	client.pdu.On("done", func() {
-		glog.Info("PDU处理完成")
+
 	})
 
 	client.pdu.On("error", func(err error) {
-		glog.Errorf("PDU错误事件：%v", err)
 		client.pdu.Emit("done")
 	})
 
@@ -158,27 +174,14 @@ func (client *Client) setEventHandler(wg *sync.WaitGroup) {
 		}
 		modifyMux.Unlock()
 	})
- 
-	// 合并登录界面位图
-	surfaceflingerCtx, _ := context.WithCancel(context.Background())
-	go func(ctx context.Context, c *Client) {
-		outputName := strings.ReplaceAll(client.Host, ":", "_")
+}
 
-		for common.Opened(ctx) {
-			// TODO: 寻找合适的截图时机
-			time.Sleep(5 * time.Second)
-			modifyMux.Lock()
+/*
+修改部分：grdp/protocol/x224/x224.go#New()
+去除requestedProtocol中的PROTOCOL_HYBRID，避免使用NLA
+*/
 
-			var bitmapList = make([]*common.Bitmap, 0)
-			for _, bitmap := range positionMap {
-				//common.DrawOneBitmap(bitmap, fmt.Sprintf("%d-%d-%d-%d.png", pos.Left, pos.Top, pos.Right, pos.Bottom))
-				bitmapList = append(bitmapList, bitmap)
-			}
-
-			common.DrawFullImage(outputName, bitmapList)
-			modifyMux.Unlock()
-
-			wg.Done()
-		}
-	}(surfaceflingerCtx, client)
+func getScreen(host string) ([]byte, error) {
+	client := Newclient(host, glog.INFO)
+	return client.Login("", "", "")
 }

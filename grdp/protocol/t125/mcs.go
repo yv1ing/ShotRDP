@@ -11,7 +11,6 @@ import (
 	"ShotRDP/grdp/core"
 	"ShotRDP/grdp/emission"
 	"ShotRDP/grdp/glog"
-	"ShotRDP/grdp/plugin/cliprdr"
 	"ShotRDP/grdp/plugin/drdynvc"
 	"ShotRDP/grdp/plugin/rail"
 	"ShotRDP/grdp/protocol/t125/ber"
@@ -287,10 +286,6 @@ func (c *MCSClient) SetClientDynvcProtocol() {
 
 func (c *MCSClient) SetClientRemoteProgram() {
 	c.clientNetworkData.AddVirtualChannel(rail.ChannelName, rail.ChannelOption)
-}
-
-func (c *MCSClient) SetClientCliprdr() {
-	c.clientNetworkData.AddVirtualChannel(cliprdr.ChannelName, cliprdr.ChannelOption)
 }
 
 func (c *MCSClient) connect(selectedProtocol uint32) {
