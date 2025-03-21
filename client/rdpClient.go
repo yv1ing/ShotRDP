@@ -1,4 +1,4 @@
-package main
+package client
 
 import (
 	"ShotRDP/common"
@@ -181,7 +181,7 @@ func (client *RdpClient) setEventHandler() {
 去除requestedProtocol中的PROTOCOL_HYBRID，避免使用NLA
 */
 
-func getScreen(host string) ([]byte, error) {
+func RealGetScreen(host string) ([]byte, error) {
 	client := Newclient(host, glog.INFO)
 	return client.Login("", "", "")
 }

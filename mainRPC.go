@@ -1,6 +1,7 @@
 package main
 
 import (
+	"ShotRDP/client"
 	"context"
 	"google.golang.org/grpc"
 	"net"
@@ -13,7 +14,7 @@ type Server struct {
 }
 
 func (server *Server) GetScreen(ctx context.Context, in *pb.Request) (*pb.Response, error) {
-	imgBytes, err := getScreen(in.GetHost())
+	imgBytes, err := client.RealGetScreen(in.GetHost())
 	return &pb.Response{ImageBytes: imgBytes}, err
 }
 
