@@ -13,7 +13,7 @@ func TestGetScreen(t *testing.T) {
 	Windows 10 ✔
 	*/
 
-	imgBytes, err := getScreen("192.168.250.128:3389")
+	imgBytes, err := RealGetScreen("127.0.0.1:3389")
 	if err != nil {
 		t.Fatal(err)
 	}
