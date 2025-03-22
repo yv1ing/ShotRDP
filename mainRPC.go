@@ -14,7 +14,7 @@ type Server struct {
 }
 
 func (server *Server) GetScreen(ctx context.Context, in *pb.Request) (*pb.Response, error) {
-	imgBytes, err := client.RealGetScreen(in.GetHost())
+	imgBytes, err := client.RealGetScreen(in.GetHost(), 1024, 800)
 	return &pb.Response{ImageBytes: imgBytes}, err
 }
 

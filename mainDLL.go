@@ -10,8 +10,8 @@ import (
 )
 
 //export GetScreen
-func GetScreen(host *C.char, data **C.char, length *C.int) *C.char {
-	imgBytes, err := client.RealGetScreen(C.GoString(host))
+func GetScreen(host *C.char, data **C.char, length *C.int, width C.int, height C.int) *C.char {
+	imgBytes, err := client.RealGetScreen(C.GoString(host), int(width), int(height))
 	if err != nil {
 		return C.CString(err.Error())
 	}
