@@ -61,6 +61,7 @@ class Worker(QObject):
 class MainWindow(QWidget):
     def __init__(self):
         super().__init__()
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, False)
         self.init_ui()
 
     def init_ui(self):
