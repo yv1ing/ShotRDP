@@ -30,7 +30,7 @@ def solve(image_bytes):
 
     _result = class_labels[_predicted.item()]
 
-    print(f"\nPredicted result: {_result}")
+    # print(f"\nPredicted result: {_result}")
     return _result
 
 
