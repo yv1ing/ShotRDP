@@ -6,7 +6,7 @@ import warnings
 from tqdm import tqdm
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, random_split
-from model import CNNWithUltraSimplifiedAttention
+from model import CNNClassifier
 
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -34,7 +34,7 @@ test_loader = DataLoader(test_dataset, batch_size=16, shuffle=False)
 
 # 初始化模型
 num_classes = len(full_dataset.classes)
-model = CNNWithUltraSimplifiedAttention(num_classes)
+model = CNNClassifier(num_classes)
 
 # 初始化损失函数和优化器
 criterion = nn.CrossEntropyLoss()
@@ -44,7 +44,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 if __name__ == '__main__':
     # 训练模型
-    num_epochs = 4
+    num_epochs = 16
     model.to(device)
     for epoch in range(num_epochs):
         model.train()
@@ -71,7 +71,7 @@ if __name__ == '__main__':
     # 测试模型
     load_saved_model = True
     if load_saved_model and os.path.exists(model_path):
-        model = CNNWithUltraSimplifiedAttention(num_classes)
+        model = CNNClassifier(num_classes)
         model.load_state_dict(torch.load(model_path, weights_only=True))
         model.to(device)
 

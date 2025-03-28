@@ -2,7 +2,7 @@ import ctypes
 
 
 def shot(target, width, height):
-    lib = ctypes.CDLL('../shotrdp.dll')
+    lib = ctypes.CDLL('./shotrdp.dll')
 
     lib.GetScreen.argtypes = [
         ctypes.c_char_p,
@@ -21,7 +21,7 @@ def shot(target, width, height):
         print(ctypes.string_at(error_ptr).decode())
     else:
         result = ctypes.string_at(data, length.value)
-        with open('test.png', 'wb') as f:
+        with open('./screen/0.png', 'wb') as f:
             f.write(result)
 
         lib.Free(data)

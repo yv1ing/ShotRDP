@@ -3,11 +3,12 @@
 
 # Work dir and files
 .idea
+.venv
+__pycache__
 
 # Binaries for programs and plugins
 *.exe
 *.exe~
-*.dll
 *.so
 *.dylib
 
